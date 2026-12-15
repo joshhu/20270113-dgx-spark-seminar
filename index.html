@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>地端 AI 叢集技術與實務應用研討會 — NVIDIA DGX Spark 實戰解析 · Luma</title>
+  <meta name="description" content="本次活動旨在透過零距離的實機展演，讓與會者親眼見證地端 AI 叢集的真實運算實力。現場將以 6 台 NVIDIA DGX Spark 組成 4 台 Ring 運算叢集以及 2 台並聯的影音創作，進行公開實測，並透過 GIGABYTE AI TOP ATOM 實機展示。" />
+  <meta property="og:title" content="地端 AI 叢集技術與實務應用研討會 — NVIDIA DGX Spark 實戰解析" />
+  <meta property="og:description" content="現場將以 6 台 NVIDIA DGX Spark 組成 4 台 Ring 運算叢集以及 2 台並聯的影音創作，由胡嘉璽老師與松音老師親自示範，透過 GIGABYTE AI TOP ATOM 實機展示。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/cover.jpg" />
+  <style>
+    :root {
+      --page-bg: #eef2fa;
+      --text-primary: #020f38;
+      --text-secondary: rgba(2, 15, 56, 0.6);
+      --text-tertiary: rgba(2, 15, 56, 0.44);
+      --divider: rgba(2, 15, 56, 0.08);
+      --surface-subtle: rgba(2, 15, 56, 0.05);
+      --surface-hover: rgba(2, 15, 56, 0.09);
+      --card-outer-bg: rgba(255, 255, 255, 0.56);
+      --card-inner-bg: rgba(255, 255, 255, 0.52);
+      --card-header-bg: rgba(2, 15, 56, 0.04);
+      --card-border: rgba(255, 255, 255, 0.78);
+      --cta-bg: #5f77a8;
+      --cta-hover: #506796;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", Inter, Roboto, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--page-bg);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Top Navigation */
+    .top-nav {
+      width: 100%;
+      height: 52px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+    }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      color: rgba(2, 15, 56, 0.36);
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      transition: color 0.15s ease;
+    }
+
+    .brand-logo:hover {
+      color: var(--text-primary);
+    }
+
+    .brand-sparkle {
+      width: 10px;
+      height: 10px;
+      margin-top: -8px;
+      fill: currentColor;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      color: var(--text-tertiary);
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    .nav-time {
+      font-variant-numeric: tabular-nums;
+      color: var(--text-tertiary);
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      color: var(--text-secondary);
+      transition: color 0.15s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--text-primary);
+    }
+
+    .nav-signin {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(2, 15, 56, 0.06);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-signin:hover {
+      background: rgba(2, 15, 56, 0.11);
+      color: var(--text-primary);
+    }
+
+    /* Main Container */
+    .page-container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 28px 56px;
+    }
+
+    .event-layout {
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      gap: 40px;
+      align-items: start;
+    }
+
+    /* Left Column */
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .cover-wrapper {
+      width: 330px;
+      height: 330px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #1d293f;
+      box-shadow: 0 2px 12px rgba(2, 15, 56, 0.12);
+    }
+
+    .cover-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Calendar Card */
+    .calendar-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 4px 0;
+    }
+
+    .calendar-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: inset 0 0 0 0.5px var(--divider);
+    }
+
+    .calendar-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .calendar-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    .calendar-title {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .calendar-title span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .calendar-chevron {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      color: var(--text-tertiary);
+    }
+
+    .follow-btn {
+      flex-shrink: 0;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(2, 15, 56, 0.07);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .follow-btn:hover {
+      background: rgba(2, 15, 56, 0.13);
+      color: var(--text-primary);
+    }
+
+    /* Sidebar Sections */
+    .sidebar-section-title {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      padding-bottom: 9px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .hosts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .host-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .avatar-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: inset 0 0 0 0.5px var(--divider);
+    }
+
+    /* Guests */
+    .guests-avatars {
+      display: flex;
+      align-items: center;
+      margin-bottom: 9px;
+    }
+
+    .guests-avatars img {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 2px solid var(--page-bg);
+      margin-left: -6px;
+    }
+
+    .guests-avatars img:first-child {
+      margin-left: 0;
+    }
+
+    .guests-names {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* Sidebar Action Links */
+    .sidebar-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .sidebar-actions a {
+      width: fit-content;
+      transition: color 0.15s ease;
+    }
+
+    .sidebar-actions a:hover {
+      color: var(--text-primary);
+    }
+
+    .category-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      width: fit-content;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(2, 15, 56, 0.12);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .category-pill:hover {
+      border-color: rgba(2, 15, 56, 0.3);
+      color: var(--text-primary);
+    }
+
+    .category-pill .hash {
+      opacity: 0.55;
+    }
+
+    /* Right Column */
+    .right-col {
+      min-width: 0;
+    }
+
+    .event-title {
+      margin: 0;
+      font-size: 38px;
+      font-weight: 600;
+      line-height: 1.18;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    /* Event Date & Location Rows */
+    .meta-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .meta-icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--divider);
+      background: rgba(255, 255, 255, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      color: var(--text-secondary);
+    }
+
+    .mini-cal-month {
+      width: 100%;
+      background: rgba(2, 15, 56, 0.06);
+      font-size: 9.5px;
+      font-weight: 600;
+      text-align: center;
+      line-height: 15px;
+      color: var(--text-secondary);
+    }
+
+    .mini-cal-day {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 23px;
+      color: var(--text-primary);
+    }
+
+    .meta-text-primary {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .meta-text-secondary {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .location-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: opacity 0.15s ease;
+    }
+
+    .location-link:hover {
+      opacity: 0.78;
+    }
+
+    .ext-arrow {
+      width: 14px;
+      height: 14px;
+      color: var(--text-tertiary);
+      flex-shrink: 0;
+    }
+
+    /* Registration Card */
+    .reg-card {
+      margin-top: 24px;
+      border-radius: 16px;
+      background: var(--card-outer-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 1px 4px rgba(2, 15, 56, 0.07);
+      overflow: hidden;
+    }
+
+    .reg-card-header {
+      padding: 9px 16px;
+      background: var(--card-header-bg);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border-bottom: 1px solid rgba(2, 15, 56, 0.05);
+    }
+
+    .reg-card-body {
+      padding: 16px;
+      background: var(--card-inner-bg);
+    }
+
+    .approval-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .approval-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: rgba(2, 15, 56, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .approval-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .approval-desc {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .reg-welcome {
+      font-size: 15px;
+      color: var(--text-primary);
+      margin: 0 0 14px;
+    }
+
+    .cta-button {
+      display: block;
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: none;
+      background: var(--cta-bg);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 500;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.08s ease;
+    }
+
+    .cta-button:hover {
+      background: var(--cta-hover);
+    }
+
+    .cta-button:active {
+      transform: scale(0.995);
+    }
+
+    /* About & Location Sections */
+    .content-section {
+      margin-top: 28px;
+    }
+
+    .content-section-title {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      padding-bottom: 9px;
+      margin: 0 0 16px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .about-body {
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--text-primary);
+    }
+
+    .about-body p {
+      margin: 0 0 16px;
+    }
+
+    .about-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .about-body strong {
+      font-weight: 700;
+    }
+
+    .about-body .highlights-heading {
+      margin: 18px 0 10px;
+      font-weight: 700;
+    }
+
+    .about-body ul {
+      margin: 0 0 18px;
+      padding-left: 22px;
+    }
+
+    .about-body li {
+      margin-bottom: 10px;
+      padding-left: 2px;
+    }
+
+    .about-body li:last-child {
+      margin-bottom: 0;
+    }
+
+    .speaker-highlight {
+      font-weight: 800;
+      font-size: 1.3em;
+      color: #020f38;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .info-line {
+      margin: 0 0 10px;
+    }
+
+    .location-address-block {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    /* Footer */
+    .site-footer {
+      max-width: 980px;
+      margin: 40px auto 0;
+      padding: 0 28px 40px;
+    }
+
+    .footer-inner {
+      border-top: 1px solid var(--divider);
+      padding-top: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 13.5px;
+      color: var(--text-tertiary);
+    }
+
+    .footer-left a:hover {
+      color: var(--text-primary);
+    }
+
+    .footer-star {
+      width: 14px;
+      height: 14px;
+      color: var(--text-tertiary);
+    }
+
+    .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: var(--text-tertiary);
+    }
+
+    .footer-icon-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-tertiary);
+      transition: color 0.15s ease;
+    }
+
+    .footer-icon-link:hover {
+      color: var(--text-primary);
+    }
+
+    .footer-app-btn {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(2, 15, 56, 0.14);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .footer-app-btn:hover {
+      border-color: rgba(2, 15, 56, 0.3);
+      color: var(--text-primary);
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 820px) {
+      .page-container {
+        padding: 12px 18px 40px;
+      }
+
+      .event-layout {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      .cover-wrapper {
+        width: 100%;
+        max-width: 360px;
+        height: auto;
+        aspect-ratio: 1 / 1;
+        margin: 0 auto;
+      }
+
+      .event-title {
+        font-size: 28px;
+      }
+
+      .nav-time {
+        display: none;
+      }
+
+      .site-footer {
+        padding: 0 18px 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-nav">
+    <a class="brand-logo" href="https://luma.com/amb0jttt" target="_blank" rel="noopener noreferrer" aria-label="Luma">
+      <span>luma</span>
+      <svg class="brand-sparkle" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M8 0C8.4 4.3 11.7 7.6 16 8C11.7 8.4 8.4 11.7 8 16C7.6 11.7 4.3 8.4 0 8C4.3 7.6 7.6 4.3 8 0Z" />
+      </svg>
+    </a>
+    <div class="nav-right">
+      <span class="nav-time" id="taipei-clock">上午11:30 [GMT+8]</span>
+      <a class="nav-link" href="https://luma.com/discover" target="_blank" rel="noopener noreferrer">
+        <span>探索活動</span>
+        <svg class="ext-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M5 11L11 5M6 5h5v5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+      <a class="nav-signin" href="https://luma.com/amb0jttt" target="_blank" rel="noopener noreferrer">登入</a>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <div class="event-layout">
+      <!-- Left Sidebar -->
+      <aside class="left-col">
+        <div class="cover-wrapper">
+          <img src="assets/cover.jpg" alt="地端 AI 叢集技術與實務應用研討會 — NVIDIA DGX Spark 實戰解析 的封面圖片" />
+        </div>
+
+        <div class="calendar-row">
+          <img class="calendar-avatar" src="assets/calendar-avatar.jpg" alt="活動日曆頭像" />
+          <div class="calendar-meta">
+            <div class="calendar-label">活動日曆</div>
+            <a class="calendar-title" href="https://luma.com/amb0jttt" target="_blank" rel="noopener noreferrer">
+              <span>地端 AI 叢集技術與實務應...</span>
+              <svg class="calendar-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M6 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          </div>
+          <a class="follow-btn" href="https://luma.com/amb0jttt" target="_blank" rel="noopener noreferrer">追蹤</a>
+        </div>
+
+        <div>
+          <div class="sidebar-section-title">主辦人</div>
+          <div class="hosts-list">
+            <div class="host-item">
+              <img class="avatar-circle" src="assets/host-dennis.jpg" alt="Dennis Chou" />
+              <span>Dennis Chou</span>
+            </div>
+            <div class="host-item">
+              <img class="avatar-circle" src="assets/host-jinny.jpg" alt="Jinny Lin (NVIDIA)" />
+              <span>Jinny Lin (NVIDIA)</span>
+            </div>
+            <div class="host-item">
+              <img class="avatar-circle" src="assets/host-june.jpg" alt="june tsai" />
+              <span>june tsai</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="sidebar-section-title">3 人參加</div>
+          <div class="guests-avatars">
+            <img src="assets/guest-tracy.jpg" alt="Tracy Lau" />
+            <img src="assets/guest-josh.jpg" alt="Josh Hu" />
+            <img src="assets/host-jinny.jpg" alt="Jinny Lin (NVIDIA)" />
+          </div>
+          <div class="guests-names">Tracy Lau、Josh Hu 和 Jinny Lin (NVIDIA)</div>
+        </div>
+
+        <div class="sidebar-actions">
+          <a href="https://luma.com/amb0jttt" target="_blank" rel="noopener noreferrer">聯絡主辦人</a>
+          <a href="https://luma.com/amb0jttt" target="_blank" rel="noopener noreferrer">檢舉活動</a>
+        </div>
+
+        <a class="category-pill" href="https://luma.com/ai" target="_blank" rel="noopener noreferrer">
+          <span class="hash">#</span>
+          <span>人工智慧</span>
+        </a>
+      </aside>
+
+      <!-- Right Main Content -->
+      <section class="right-col">
+        <h1 class="event-title">地端 AI 叢集技術與實務應用研討會 — NVIDIA DGX Spark 實戰解析</h1>
+
+        <div class="meta-rows">
+          <div class="meta-row">
+            <div class="meta-icon-box" aria-hidden="true">
+              <div class="mini-cal-month">1月</div>
+              <div class="mini-cal-day">13</div>
+            </div>
+            <div>
+              <div class="meta-text-primary">2027年1月13日星期三</div>
+              <div class="meta-text-secondary">下午1:30 - 下午5:30</div>
+            </div>
+          </div>
+
+          <div class="meta-row">
+            <div class="meta-icon-box" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 1 1 13 0c0 5.3-6.5 11-6.5 11Z" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="12" cy="10" r="2.3" />
+              </svg>
+            </div>
+            <div>
+              <a class="meta-text-primary location-link" href="https://www.google.com/maps/search/?api=1&query=%E5%8D%97%E6%B8%AF%E7%93%B6%E8%93%8B%E5%B7%A5%E5%BB%A0+(M%E6%A3%9F)+%E8%87%BA%E5%8C%97%E5%B8%82%E5%8D%97%E6%B8%AF%E5%8D%80%E6%9D%B1%E6%98%8E%E9%87%8C%E5%8D%97%E6%B8%AF%E8%B7%AF%E4%BA%8C%E6%AE%B513%E8%99%9F" target="_blank" rel="noopener noreferrer">
+                <span>南港瓶蓋工廠 (M棟) 臺北市南港區東明里南港路二段13號</span>
+                <svg class="ext-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <path d="M5 11L11 5M6 5h5v5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Registration Card -->
+        <div class="reg-card">
+          <div class="reg-card-header">報名</div>
+          <div class="reg-card-body">
+            <div class="approval-row">
+              <div class="approval-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <circle cx="9.5" cy="8" r="3.5" />
+                  <path d="M3.5 19c0-3 2.7-5 6-5 1.3 0 2.5.3 3.5.9" stroke-linecap="round" />
+                  <circle cx="17.5" cy="16.5" r="3.5" fill="currentColor" opacity="0.16" />
+                  <path d="M16 16.6l1.1 1.1 2.2-2.3" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <div>
+                <div class="approval-title">需主辦人審核</div>
+                <div class="approval-desc">你的報名需要主辦人核准。</div>
+              </div>
+            </div>
+            <p class="reg-welcome">歡迎！請在下方報名以參加活動。</p>
+            <a class="cta-button" href="https://luma.com/amb0jttt" target="_blank" rel="noopener noreferrer">申請加入</a>
+          </div>
+        </div>
+
+        <!-- About Event -->
+        <div class="content-section">
+          <h2 class="content-section-title">活動詳情</h2>
+          <div class="about-body">
+            <p>
+              本次活動旨在透過零距離的實機展演，讓與會者親眼見證地端 AI 叢集的真實運算實力。現場將以 <strong>6 台 NVIDIA DGX Spark</strong> 組成 <strong>4 台 Ring 運算叢集</strong>以及 <strong>2 台並聯的影音創作</strong>，進行公開實測，並透過 <strong>GIGABYTE AI TOP ATOM</strong> 實機展示，呈現地端 AI 運算與 AI Agent 開發的應用潛力，同時深入解析系統架構與實際部署經驗。
+            </p>
+
+            <p class="highlights-heading">活動三大核心亮點</p>
+
+            <ul>
+              <li>
+                <strong>4 台 DGX Spark 叢集公開實測</strong>：現場直接部屬 4 台 DGX Spark 串聯運作，透過即時 Live Demo 展示多節點叢集在真實工作負載下的運算效能與擴充彈性。另外還有 <strong>2 台 DGX Spark 並聯的影音創作</strong>。
+              </li>
+              <li>
+                <strong>NVIDIA 最新開放模型實戰應用</strong>：深入剖析 NVIDIA 最新開源模型於地端環境的推論與微調表現，協助開發者快速掌握前沿技術落地關鍵。
+              </li>
+              <li>
+                <strong>深度技術交流與即時互動</strong>：由 Vibe Coding Taiwan 版主，AI 領域專家及暢銷書作家 <strong class="speaker-highlight">胡嘉璽老師</strong> 以及 27 萬粉專，台灣第一的 ComfyUI 專家 <strong class="speaker-highlight">松音老師</strong>，親自示範多台 DGX Spark 工作流，使用 <strong>GIGABYTE AI TOP ATOM</strong> 實機展示及現場觀眾互動，從系統架構到 AI 應用開發、影音創作實作，分享實務經驗與技術洞察。
+              </li>
+            </ul>
+
+            <p>
+              本場研討會專為<strong>軟體開發者、AI 工程師、影像創作者及技術決策者</strong>量身打造。無論您是正在評估地端 AI 導入方案的企業決策者、個人，或是尋求突破算力瓶頸的開發與創作團隊，皆能從中獲得最具參考價值的實戰洞察。
+            </p>
+
+            <p class="info-line"><strong>適合對象</strong>：軟體開發者、AI 工程師、影像創作者、技術決策者</p>
+            <p class="info-line"><strong>活動形式</strong>：技術演說、Live Demo 實機展示、現場觀眾互動</p>
+            <p class="info-line"><strong>現場設備</strong>：6 台 NVIDIA DGX Spark 叢集（4 + 2 配置）</p>
+            <p class="info-line"><strong>主辦單位</strong>：Vibe Coding Taiwan</p>
+            <p class="info-line"><strong>協辦單位</strong>：GIGABYTE、NVIDIA</p>
+          </div>
+        </div>
+
+        <!-- Location Section -->
+        <div class="content-section">
+          <h2 class="content-section-title">地點</h2>
+          <div class="location-address-block">南港瓶蓋工廠 (M棟) 臺北市南港區東明里南港路二段13號</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <svg class="footer-star" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M8 0C8.4 4.3 11.7 7.6 16 8C11.7 8.4 8.4 11.7 8 16C7.6 11.7 4.3 8.4 0 8C4.3 7.6 7.6 4.3 8 0Z" />
+        </svg>
+        <a href="https://luma.com/discover" target="_blank" rel="noopener noreferrer">探索</a>
+        <a href="https://luma.com/pricing" target="_blank" rel="noopener noreferrer">定價</a>
+        <a href="https://help.luma.com" target="_blank" rel="noopener noreferrer">幫助</a>
+      </div>
+      <div class="footer-right">
+        <a class="footer-icon-link" href="https://luma.com/amb0jttt" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="3" width="18" height="18" rx="5" />
+            <circle cx="12" cy="12" r="4" />
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+          </svg>
+        </a>
+        <a class="footer-icon-link" href="https://luma.com/amb0jttt" target="_blank" rel="noopener noreferrer" aria-label="X">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+          </svg>
+        </a>
+        <a class="footer-icon-link" href="https://luma.com/amb0jttt" target="_blank" rel="noopener noreferrer" aria-label="Contact">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="5" width="18" height="14" rx="2.5" />
+            <path d="M3.5 7l8.5 6 8.5-6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+        <a class="footer-app-btn" href="https://luma.com/amb0jttt" target="_blank" rel="noopener noreferrer">下載應用程式</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function updateClock() {
+      const el = document.getElementById('taipei-clock');
+      if (!el) return;
+      function render() {
+        const now = new Date();
+        const fmt = new Intl.DateTimeFormat('zh-TW', {
+          timeZone: 'Asia/Taipei',
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true
+        });
+        el.textContent = fmt.format(now) + ' [GMT+8]';
+      }
+      render();
+      setInterval(render, 30000);
+    })();
+  </script>
+</body>
+</html>
