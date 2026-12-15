@@ -2,7 +2,7 @@
 
 此頁面依 [原始 Luma 活動頁](https://luma.com/amb0jttt) 1:1 製作，供主辦單位檢視更新後的活動介紹文案與排版效果。
 
-- **預覽網頁**：https://joshhu.github.io/20270113-dgx-spark-seminar/
+- **預覽網頁**：https://josh.hu/20270113-dgx-spark-seminar/
 - **原始活動頁**：https://luma.com/amb0jttt
 
 ## 更新後活動詳情文案（可直接複製貼回 Luma）
