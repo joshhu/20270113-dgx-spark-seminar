@@ -162,6 +162,56 @@
       display: block;
     }
 
+    /* Speaker Photos Under Cover */
+    .speakers-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .speakers-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .speaker-card {
+      background: var(--card-outer-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(2, 15, 56, 0.07);
+    }
+
+    .speaker-photo {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      object-position: center 15%;
+      display: block;
+      background: rgba(2, 15, 56, 0.06);
+    }
+
+    .speaker-caption {
+      padding: 8px 8px 9px;
+      text-align: center;
+      background: var(--card-inner-bg);
+    }
+
+    .speaker-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .speaker-role {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
     /* Calendar Card */
     .calendar-row {
       display: flex;
@@ -563,14 +613,6 @@
       margin-bottom: 0;
     }
 
-    .speaker-highlight {
-      font-weight: 800;
-      font-size: 1.3em;
-      color: #020f38;
-      letter-spacing: 0.01em;
-      white-space: nowrap;
-    }
-
     .info-line {
       margin: 0 0 10px;
     }
@@ -670,6 +712,12 @@
         margin: 0 auto;
       }
 
+      .speakers-block {
+        max-width: 360px;
+        width: 100%;
+        margin: 0 auto;
+      }
+
       .event-title {
         font-size: 28px;
       }
@@ -710,6 +758,26 @@
       <aside class="left-col">
         <div class="cover-wrapper">
           <img src="assets/cover.jpg" alt="地端 AI 叢集技術與實務應用研討會 — NVIDIA DGX Spark 實戰解析 的封面圖片" />
+        </div>
+
+        <div class="speakers-block">
+          <div class="sidebar-section-title" style="margin-bottom: 2px;">主講講師</div>
+          <div class="speakers-grid">
+            <div class="speaker-card">
+              <img class="speaker-photo" src="assets/speaker-josh.jpg" alt="胡嘉璽老師" />
+              <div class="speaker-caption">
+                <div class="speaker-name">胡嘉璽老師</div>
+                <div class="speaker-role">Vibe Coding Taiwan 版主</div>
+              </div>
+            </div>
+            <div class="speaker-card">
+              <img class="speaker-photo" src="assets/speaker-songyin.jpg" alt="松音老師" />
+              <div class="speaker-caption">
+                <div class="speaker-name">松音老師</div>
+                <div class="speaker-role">台灣第一 ComfyUI 專家</div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="calendar-row">
@@ -840,7 +908,7 @@
                 <strong>NVIDIA 最新開放模型實戰應用</strong>：深入剖析 NVIDIA 最新開源模型於地端環境的推論與微調表現，協助開發者快速掌握前沿技術落地關鍵。
               </li>
               <li>
-                <strong>深度技術交流與即時互動</strong>：由 Vibe Coding Taiwan 版主，AI 領域專家及暢銷書作家 <strong class="speaker-highlight">胡嘉璽老師</strong> 以及 27 萬粉專，台灣第一的 ComfyUI 專家 <strong class="speaker-highlight">松音老師</strong>，親自示範多台 DGX Spark 工作流，使用 <strong>GIGABYTE AI TOP ATOM</strong> 實機展示及現場觀眾互動，從系統架構到 AI 應用開發、影音創作實作，分享實務經驗與技術洞察。
+                <strong>深度技術交流與即時互動</strong>：由 Vibe Coding Taiwan 版主，AI 領域專家及暢銷書作家<strong>胡嘉璽</strong>老師以及 27 萬粉專，台灣第一的 ComfyUI 專家<strong>松音</strong>老師，親自示範多台 DGX Spark 工作流，使用 <strong>GIGABYTE AI TOP ATOM</strong> 實機展示及現場觀眾互動，從系統架構到 AI 應用開發、影音創作實作，分享實務經驗與技術洞察。
               </li>
             </ul>
 
